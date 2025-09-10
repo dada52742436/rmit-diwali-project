@@ -1,0 +1,8 @@
+/diwali/myenv
+node_modules/
+build/
+.env
+db.sqlite3
+__pycache__/
+uploads/
+venv/

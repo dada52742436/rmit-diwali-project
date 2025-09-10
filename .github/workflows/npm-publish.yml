@@ -1,0 +1,51 @@
+# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
+# For more information see: https://docs.github.com/en/actions/publishing-packages/publishing-nodejs-packages
+
+name: Node.js Package
+
+on:
+  release:
+    types: [created]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 16
+
+      # Ensure npm ci is run in the correct directory
+      - name: Install dependencies
+        run: npm ci
+        working-directory: react  # Set the working directory for the step
+
+      # Ensure npm test is run in the correct directory
+      - name: Run tests
+        run: npm test
+        working-directory: react
+
+  publish-npm:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 16
+          registry-url: https://registry.npmjs.org/
+
+      # Ensure npm ci is run in the correct directory
+      - name: Install dependencies
+        run: npm ci
+        working-directory: react
+
+      # Ensure npm publish is run in the correct directory
+      - name: Publish package
+        run: npm publish
+        working-directory: react
+        env:
+          NODE_AUTH_TOKEN: ${{secrets.npm_token}}
+
+
